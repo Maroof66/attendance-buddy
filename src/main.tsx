@@ -101,7 +101,7 @@ const authRedirect=(kind:'setup'|'recovery')=>{const url=new URL(window.location
 const submitAuth=async(e:React.FormEvent)=>{e.preventDefault();if(!supabase)return;setAuthBusy(true);setAuthError('');try{
 if(authMode==='signup'){
  const email=authEmail.trim().toLowerCase();
- const temporaryPassword=`${crypto.randomUUID()}${crypto.randomUUID()}!`;
+ const temporaryPassword = crypto.randomUUID();
  const {data:result,error}=await supabase.auth.signUp({email,password:temporaryPassword,options:{emailRedirectTo:authRedirect('setup'),data:{display_name:data.profile.name,course:data.profile.course,academic_year:data.profile.year}}});
  if(error)throw error;
  if(result.user&&(!result.user.identities||result.user.identities.length===0)){setAuthMode('login');setAuthError('This email already has an account. Please log in, or use Forgot password if needed.');}
