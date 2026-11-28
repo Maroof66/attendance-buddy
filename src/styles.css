@@ -66,3 +66,14 @@
 @media(max-width:350px){
   .stats-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Email-first authentication flow */
+.auth-email-display{padding:13px 15px;border:1px solid #dfe3ec;border-radius:10px;background:#f7f9fb;color:#293447;font-weight:650;overflow-wrap:anywhere}
+.auth-change-email{align-self:flex-start;margin-top:-8px}
+.auth-card form{display:flex;flex-direction:column;gap:16px}
+.auth-card form h1{margin:0;font-size:30px;letter-spacing:-.8px}
+.auth-card form p{margin:0;color:#6c7486;line-height:1.6}
+.auth-card .btn-secondary{min-height:46px;justify-content:center}
+.auth-card input:disabled{opacity:1;background:#f7f9fb;color:#596477;cursor:not-allowed}
+:root[data-theme="dark"] .auth-email-display,:root[data-theme="dark"] .auth-card input:disabled{background:#141c26;border-color:#394657;color:#e8edf5}
+:root[data-theme="dark"] .auth-card form p{color:#a2adbd}
