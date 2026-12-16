@@ -106,7 +106,11 @@ if(authMode==='signup'){
  if(error)throw new Error(error.message||'Could not send the setup link.');
  setAuthEmail(email);setEmailSentFor('signup');setAuthMode('emailSent');setResendSeconds(60);setAuthError('');
 }else if(authMode==='login'){
- const {error}=await supabase.auth.signInWithPassword({email:authEmail.trim(),password:authPassword});
+ const email=authEmail.trim().toLowerCase();
+ const {data:accountCheck,error:accountCheckError}=await supabase.functions.invoke('check-account-exists',{body:{email}});
+ if(accountCheckError)throw new Error('Could not verify this email right now. Please try again.');
+ if(accountCheck?.exists===false)throw new Error('There is no account created with this email. Please try signing up.');
+ const {error}=await supabase.auth.signInWithPassword({email,password:authPassword});
  if(error){if(/invalid login credentials/i.test(error.message))throw new Error('Email or password is incorrect. Try again, or use Forgot password.');throw error;}
 }else if(authMode==='reset'){
  const {error}=await supabase.auth.resetPasswordForEmail(authEmail.trim(),{redirectTo:authRedirect('recovery')});
@@ -121,8 +125,11 @@ if(authMode==='signup'){
  if(completeError)throw new Error(completeError.message||'Could not complete account creation.');
  const {error:loginError}=await supabase.auth.signInWithPassword({email:authEmail.trim().toLowerCase(),password:authPassword});
  if(loginError)throw loginError;
+ 
  setSignupToken('');setAuthPassword('');setAuthConfirmPassword('');
+ setAuthMode('welcome');setAuthError('');
  window.history.replaceState({},'',window.location.pathname+window.location.hash);
+
 }else if(authMode==='updatePassword'){
  if(authPassword!==authConfirmPassword)throw new Error('Your passwords do not match.');
  if(authPassword.length<8)throw new Error('Use at least 8 characters for your password.');
