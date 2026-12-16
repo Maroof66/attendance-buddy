@@ -83,11 +83,12 @@ function greeting() {
 
 function prettyDate(s:string){return new Date(s+'T12:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 function App(){const [data,setData]=useState<Data>(load);const [editingSessionId,setEditingSessionId]=useState<string|null>(null);const [newEndTime,setNewEndTime]=useState('10:00');const [page,setPage]=useState('Overview');const [showAdd,setShowAdd]=useState(false);const [newSubject,setNewSubject]=useState('');const [newCategory,setNewCategory]=useState('Theory');const [newDay,setNewDay]=useState('1');const [selectedTimetableDay,setSelectedTimetableDay]=useState('1');const [newTime,setNewTime]=useState('09:00');const [mobileMenu,setMobileMenu]=useState(false);const [notice,setNotice]=useState('');const [authUser,setAuthUser]=useState<User|null>(null);const [authReady,setAuthReady]=useState(!cloudConfigured);const [cloudReady,setCloudReady]=useState(!cloudConfigured);const initialAuthParams=new URLSearchParams(window.location.search);
-const initialAuthPurpose=initialAuthParams.get('auth')==='setup'?'signup':initialAuthParams.get('auth')==='recovery'?'recovery':null;
-const [authMode,setAuthMode]=useState<'welcome'|'login'|'signup'|'reset'|'emailSent'|'updatePassword'>(initialAuthPurpose?'updatePassword':'welcome');
+const initialAuthPurpose=initialAuthParams.get('auth')==='verify'?'signup':initialAuthParams.get('auth')==='setup'?'signup':initialAuthParams.get('auth')==='recovery'?'recovery':null;
+ const initialAuthMode=initialAuthParams.get('auth')==='verify'?'completeSignup':initialAuthPurpose?'updatePassword':'welcome';
+const [authMode,setAuthMode]=useState<'welcome'|'login'|'signup'|'reset'|'emailSent'|'updatePassword'|'completeSignup'>(initialAuthMode);
 const [passwordPurpose,setPasswordPurpose]=useState<'signup'|'recovery'>(initialAuthPurpose||'recovery');
 const [emailSentFor,setEmailSentFor]=useState<'signup'|'reset'>('signup');
-const [authEmail,setAuthEmail]=useState('');const [authPassword,setAuthPassword]=useState('');const [authConfirmPassword,setAuthConfirmPassword]=useState('');
+const [authEmail,setAuthEmail]=useState(initialAuthParams.get('email')||'');const [signupToken,setSignupToken]=useState(initialAuthParams.get('token')||'');const [authPassword,setAuthPassword]=useState('');const [authConfirmPassword,setAuthConfirmPassword]=useState('');
 const [authBusy,setAuthBusy]=useState(false);const [authError,setAuthError]=useState('');const [resendSeconds,setResendSeconds]=useState(0);const [directory,setDirectory]=useState<Array<{id:string;display_name:string;course:string;academic_year:string}>>([]);const [directoryBusy,setDirectoryBusy]=useState(false);
 useEffect(()=>{if(resendSeconds<=0)return;const timer=window.setTimeout(()=>setResendSeconds(value=>Math.max(0,value-1)),1000);return()=>window.clearTimeout(timer);},[resendSeconds]);
 useEffect(()=>{if(initialAuthPurpose){window.history.replaceState({},'',window.location.pathname+window.location.hash);}},[]);
@@ -101,11 +102,9 @@ const authRedirect=(kind:'setup'|'recovery')=>{const url=new URL(window.location
 const submitAuth=async(e:React.FormEvent)=>{e.preventDefault();if(!supabase)return;setAuthBusy(true);setAuthError('');try{
 if(authMode==='signup'){
  const email=authEmail.trim().toLowerCase();
- const temporaryPassword = crypto.randomUUID();
- const {data:result,error}=await supabase.auth.signUp({email,password:temporaryPassword,options:{emailRedirectTo:authRedirect('setup'),data:{display_name:data.profile.name,course:data.profile.course,academic_year:data.profile.year}}});
- if(error)throw error;
- if(result.user&&(!result.user.identities||result.user.identities.length===0)){setAuthMode('login');setAuthError('This email already has an account. Please log in, or use Forgot password if needed.');}
- else {setEmailSentFor('signup');setAuthMode('emailSent');setResendSeconds(60);setAuthError('');}
+ const {error}=await supabase.functions.invoke('request-registration',{body:{email,metadata:{display_name:data.profile.name,course:data.profile.course,academic_year:data.profile.year}}});
+ if(error)throw new Error(error.message||'Could not send the setup link.');
+ setAuthEmail(email);setEmailSentFor('signup');setAuthMode('emailSent');setResendSeconds(60);setAuthError('');
 }else if(authMode==='login'){
  const {error}=await supabase.auth.signInWithPassword({email:authEmail.trim(),password:authPassword});
  if(error){if(/invalid login credentials/i.test(error.message))throw new Error('Email or password is incorrect. Try again, or use Forgot password.');throw error;}
@@ -113,16 +112,25 @@ if(authMode==='signup'){
  const {error}=await supabase.auth.resetPasswordForEmail(authEmail.trim(),{redirectTo:authRedirect('recovery')});
  if(error)throw error;
  setEmailSentFor('reset');setAuthMode('emailSent');setResendSeconds(60);setAuthError('');
+}else if(authMode==='completeSignup'){
+ if(authPassword!==authConfirmPassword)throw new Error('Your passwords do not match.');
+ if(authPassword.length<8)throw new Error('Use at least 8 characters for your password.');
+ if(authPassword.length>72)throw new Error('Use a password of 72 characters or fewer.');
+ if(!signupToken||!authEmail)throw new Error('This setup link is incomplete. Please request a new one.');
+ const {error:completeError}=await supabase.functions.invoke('complete-registration',{body:{email:authEmail.trim().toLowerCase(),token:signupToken,password:authPassword}});
+ if(completeError)throw new Error(completeError.message||'Could not complete account creation.');
+ const {error:loginError}=await supabase.auth.signInWithPassword({email:authEmail.trim().toLowerCase(),password:authPassword});
+ if(loginError)throw loginError;
+ setSignupToken('');setAuthPassword('');setAuthConfirmPassword('');
+ window.history.replaceState({},'',window.location.pathname+window.location.hash);
 }else if(authMode==='updatePassword'){
  if(authPassword!==authConfirmPassword)throw new Error('Your passwords do not match.');
  if(authPassword.length<8)throw new Error('Use at least 8 characters for your password.');
  const {error}=await supabase.auth.updateUser({password:authPassword});if(error)throw error;
  setAuthPassword('');setAuthConfirmPassword('');
- if(passwordPurpose==='recovery'){await supabase.auth.signOut();setAuthUser(null);setCloudReady(false);setAuthMode('login');setAuthError('Your password has been updated. Log in with your new password.');}
- else {setAuthMode('welcome');setAuthError('Your account is ready. Welcome to Attendance Buddy!');window.history.replaceState({},'',window.location.pathname);}
-}
-}catch(err){setAuthError(err instanceof Error?err.message:'Authentication failed. Please try again.');}finally{setAuthBusy(false);}};
-const resendAuthLink=async()=>{if(!supabase||resendSeconds>0||authBusy)return;setAuthBusy(true);setAuthError('');try{if(emailSentFor==='signup'){const {error}=await supabase.auth.resend({type:'signup',email:authEmail.trim(),options:{emailRedirectTo:authRedirect('setup')}});if(error)throw error;}else{const {error}=await supabase.auth.resetPasswordForEmail(authEmail.trim(),{redirectTo:authRedirect('recovery')});if(error)throw error;}setResendSeconds(60);setAuthError('A new link has been sent. Check your inbox.');}catch(err){setAuthError(err instanceof Error?err.message:'Could not resend the link. Please try again.');}finally{setAuthBusy(false);}};
+ await supabase.auth.signOut();setAuthUser(null);setCloudReady(false);setAuthMode('login');setAuthError('Your password has been updated. Log in with your new password.');
+}}catch(err){setAuthError(err instanceof Error?err.message:'Authentication failed. Please try again.');}finally{setAuthBusy(false);}};
+const resendAuthLink=async()=>{if(!supabase||resendSeconds>0||authBusy)return;setAuthBusy(true);setAuthError('');try{if(emailSentFor==='signup'){const {error}=await supabase.functions.invoke('request-registration',{body:{email:authEmail.trim().toLowerCase(),metadata:{display_name:data.profile.name,course:data.profile.course,academic_year:data.profile.year}}});if(error)throw new Error(error.message||'Could not resend the setup link.');}else{const {error}=await supabase.auth.resetPasswordForEmail(authEmail.trim(),{redirectTo:authRedirect('recovery')});if(error)throw error;}setResendSeconds(60);setAuthError('A new link has been sent. Check your inbox.');}catch(err){setAuthError(err instanceof Error?err.message:'Could not resend the link. Please try again.');}finally{setAuthBusy(false);}};
 const signOut=async()=>{if(supabase)await supabase.auth.signOut();setAuthUser(null);setCloudReady(false);setData(defaultData);setDirectory([]);};
 const loadDirectory=async()=>{if(!supabase||!authUser)return;setDirectoryBusy(true);const {data:rows,error}=await supabase.from('student_directory').select('id,display_name,course,academic_year').order('display_name');if(error)setNotice('Could not load directory: '+error.message);else setDirectory(rows||[]);setDirectoryBusy(false);};
 const sessions=data.timetable.filter(s=>s.day===new Date(data.selectedDate+'T12:00:00').getDay()).sort((a,b)=>a.time.localeCompare(b.time));
@@ -141,16 +149,16 @@ const exportData=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'a
 const importData=(e:React.ChangeEvent<HTMLInputElement>)=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const parsed=JSON.parse(String(r.result));if(parsed.timetable&&parsed.records) {setData(normalizeData(parsed));setNotice('Backup restored.');}else throw new Error();}catch{setNotice('That backup file is not valid.');}};r.readAsText(f);};
 const nav=[{name:'Overview',icon:LayoutDashboard},{name:'Attendance',icon:ClipboardList},{name:'Timetable',icon:CalendarDays},{name:'Community',icon:Users},{name:'Settings',icon:Settings}];
 if(cloudConfigured&&!authReady)return <div className="auth-screen"><div className="auth-card"><div className="brand-icon"><GraduationCap size={24}/></div><h1>Attendance Buddy</h1><p>Loading your secure workspace…</p></div></div>;
-if(cloudConfigured&&authMode==='updatePassword')return <div className="auth-screen"><form className="auth-card" onSubmit={submitAuth}>
-<div className="brand-icon"><GraduationCap size={24}/></div><div className="eyebrow">{passwordPurpose==='signup'?'FINISH SETTING UP':'ACCOUNT RECOVERY'}</div>
-<h1>{passwordPurpose==='signup'?'Create your password':'Set a new password'}</h1>
-<p>{passwordPurpose==='signup'?'Your email is verified. Choose a password to finish creating your account.':'Choose a new password for your Attendance Buddy account.'}</p>
+if(cloudConfigured&&(authMode==='updatePassword'||authMode==='completeSignup'))return <div className="auth-screen"><form className="auth-card" onSubmit={submitAuth}>
+<div className="brand-icon"><GraduationCap size={24}/></div><div className="eyebrow">{authMode==='completeSignup'?'EMAIL VERIFIED':'ACCOUNT RECOVERY'}</div>
+<h1>{authMode==='completeSignup'?'Create your password':'Set a new password'}</h1>
+<p>{authMode==='completeSignup'?'Your email is verified. Choose a password to create your Attendance Buddy account.':'Choose a new password for your Attendance Buddy account.'}</p>
 {authError&&<div className="notice auth-notice">{authError}</div>}
 <label>Email address<input type="email" value={authUser?.email||authEmail} readOnly disabled /></label>
-<button type="button" className="text-btn auth-change-email" onClick={async()=>{if(supabase)await supabase.auth.signOut();setAuthUser(null);setCloudReady(false);setAuthPassword('');setAuthConfirmPassword('');setAuthError('');setAuthMode(passwordPurpose==='signup'?'signup':'reset');}}>Change email</button>
+ {authMode==='updatePassword'&&<button type="button" className="text-btn auth-change-email" onClick={async()=>{if(supabase)await supabase.auth.signOut();setAuthUser(null);setCloudReady(false);setAuthPassword('');setAuthConfirmPassword('');setAuthError('');setAuthMode('reset');}}>Back</button>}
 <label>New password<input type="password" autoComplete="new-password" minLength={8} required value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="At least 8 characters"/></label>
 <label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} required value={authConfirmPassword} onChange={e=>setAuthConfirmPassword(e.target.value)} placeholder="Enter your password again"/></label>
-<button className="btn btn-primary auth-submit" disabled={authBusy}>{authBusy?'Please wait…':passwordPurpose==='signup'?'Create account':'Update password'}</button>
+<button className="btn btn-primary auth-submit" disabled={authBusy}>{authBusy?'Please wait…':authMode==='completeSignup'?'Create account':'Update password'}</button>
 </form></div>;
 if(cloudConfigured&&!authUser)return <div className="auth-screen"><div className="auth-card">
 <div className="brand-icon"><GraduationCap size={24}/></div>
