@@ -6,9 +6,7 @@
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#e2f4ea 0,transparent 35%),radial-gradient(circle at 90% 80%,#e7e9ff 0,transparent 35%),#f7f8fc}
 .auth-card{width:min(100%,440px);display:flex;flex-direction:column;gap:16px;padding:32px;border:1px solid #e6e8ef;border-radius:24px;background:#fff;box-shadow:0 20px 60px #1b2a4410}
 .auth-card h1{margin:0;font-size:30px;letter-spacing:-.8px}.auth-card p{margin:0;color:#6c7486;line-height:1.6}.auth-card label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:650;color:#40495b}.auth-card input{width:100%;border:1px solid #dfe3ec;border-radius:10px;padding:12px 13px;background:#fff;color:#20283a;font:inherit;outline:none}.auth-card input:focus{border-color:#4b9d78;box-shadow:0 0 0 3px #4b9d7818}.auth-submit{width:100%;justify-content:center;min-height:46px}.auth-switch{align-self:center}.auth-card small{color:#7a8292;line-height:1.5}.directory-toggle{display:flex;align-items:flex-start;gap:10px;padding:12px 0;font-size:14px;color:#414a5b}.directory-toggle input{margin-top:3px;accent-color:#26865e}.directory-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}.directory-person{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #eceef3;border-radius:12px}.directory-person>div:last-child{display:flex;flex-direction:column;gap:3px}.directory-person small{color:#737c8e}.day-tabs button.active{background:#e3f4ec;color:#237a54;border-color:#bde6d1;font-weight:700}
-@media(max-width:600px){.auth-card{padding:24px;border-radius:18px}.auth-card h1{font-size:26px}}
-.attendance-summary-table .table-row{grid-template-columns:1.5fr .55fr .55fr 1.05fr .65fr .9fr .9fr;min-width:840px}
-
+@media(max-width:600px){.auth-card{padding:24px;border-radius:18px}.auth-card h1{font-size:26px}}\n
 /* Attendance Buddy theme controls and dark mode */
 :root[data-theme="dark"]{color-scheme:dark;--ink:#edf1f7;--muted:#a2adbd;--line:#303a49;--white:#1b2430;background:#111821;color:#edf1f7}
 :root[data-theme="dark"] body{background:#111821;color:#edf1f7}
@@ -148,3 +146,20 @@ button:focus-visible, [role="button"]:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
+/* Compact attendance overview with clear status colours. */
+.attendance-page-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:12px 14px;background:var(--white);border:1px solid var(--line);border-radius:10px}
+.attendance-page-toolbar p{margin:0;color:var(--muted);font-size:11px;line-height:1.4}
+.attendance-status-card{position:relative;border-width:1.5px;overflow:hidden}
+.attendance-status-card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--status-color,#9aa3af)}
+.attendance-status-card.below{--status-color:#d85b59;border-color:#e9b8b5;background:linear-gradient(145deg,rgba(216,91,89,.075),var(--white) 58%)}
+.attendance-status-card.borderline{--status-color:#d69a28;border-color:#e8d09c;background:linear-gradient(145deg,rgba(214,154,40,.09),var(--white) 58%)}
+.attendance-status-card.on-track{--status-color:#31966a;border-color:#b8ddc8;background:linear-gradient(145deg,rgba(49,150,106,.075),var(--white) 58%)}
+.attendance-status-card.no-data{--status-color:#929baa}
+.attendance-status-label{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 8px;border-radius:999px;background:rgba(128,128,128,.1);font-size:9px;font-weight:750;color:var(--status-color)}
+.attendance-status-label i{width:6px;height:6px;border-radius:50%;background:var(--status-color)}
+.attendance-status-card .borderline-current{margin-top:8px}
+:root[data-theme="dark"] .attendance-status-card.below{border-color:#78413f;background:linear-gradient(145deg,rgba(216,91,89,.13),#1b2430 65%)}
+:root[data-theme="dark"] .attendance-status-card.borderline{border-color:#725b32;background:linear-gradient(145deg,rgba(214,154,40,.14),#1b2430 65%)}
+:root[data-theme="dark"] .attendance-status-card.on-track{border-color:#35694f;background:linear-gradient(145deg,rgba(49,150,106,.13),#1b2430 65%)}
+@media(max-width:600px){.attendance-page-toolbar{align-items:flex-start;padding:10px}.attendance-page-toolbar .btn{flex-shrink:0;padding:8px 9px;font-size:10px}}
