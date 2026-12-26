@@ -271,3 +271,27 @@ button:focus-visible, [role="button"]:focus-visible {
 :root[data-theme="dark"] .community-student-info small{color:#b0bdcd}
 :root[data-theme="dark"] .community-you-tag{background:#173d30;color:#9fe2bf}
 @media(max-width:430px){.community-card .table-header{align-items:flex-start;gap:10px}.community-card .table-header .btn{flex-shrink:0}.community-list{padding-left:11px;padding-right:11px}.community-row{grid-template-columns:30px 34px minmax(0,1fr) auto;gap:8px}.community-score{font-size:17px}}
+
+/* Read-only attendance data integrity checker. */
+.integrity-card{min-width:0}
+.integrity-card .settings-card-title{align-items:center}
+.integrity-count{margin-left:auto;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:10px;font-weight:750;color:var(--muted)}
+.integrity-count.has-issues{color:#a76b17;background:#fff6e5;border-color:#ead5a7}
+.integrity-clear{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #b8ddc8;border-radius:9px;background:#eef8f2;color:#287b53;font-size:12px;font-weight:650}
+.integrity-summary{font-size:11px;font-weight:700;color:var(--muted);margin:12px 0 8px}
+.integrity-list{display:grid;gap:8px;max-height:430px;overflow:auto}
+.integrity-issue{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--line);border-radius:9px;min-width:0}
+.integrity-issue.error{border-color:#e4b9b6;background:rgba(216,91,89,.06)}
+.integrity-issue.warning{border-color:#ead5a7;background:rgba(214,154,40,.06)}
+.integrity-issue-icon{flex:0 0 21px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;font-size:11px;font-weight:800;background:#f3e2c1;color:#916018}
+.integrity-issue.error .integrity-issue-icon{background:#f5dedd;color:#a3423f}
+.integrity-issue>div{min-width:0}
+.integrity-issue b{display:block;font-size:11px;color:var(--ink)}
+.integrity-issue p{margin:4px 0 0;font-size:10px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+:root[data-theme="dark"] .integrity-count.has-issues{background:#392f20;border-color:#6d542b;color:#f0c77c}
+:root[data-theme="dark"] .integrity-clear{background:#173d30;border-color:#35694f;color:#a9e5c8}
+:root[data-theme="dark"] .integrity-issue.error{background:rgba(216,91,89,.1);border-color:#70403f}
+:root[data-theme="dark"] .integrity-issue.warning{background:rgba(214,154,40,.1);border-color:#705b35}
+:root[data-theme="dark"] .integrity-issue-icon{background:#4b3a20;color:#f0c77c}
+:root[data-theme="dark"] .integrity-issue.error .integrity-issue-icon{background:#4b292b;color:#ffaaa4}
+@media(max-width:600px){.integrity-card .settings-card-title{align-items:flex-start;flex-wrap:wrap}.integrity-count{margin-left:0}.integrity-list{max-height:360px}}
