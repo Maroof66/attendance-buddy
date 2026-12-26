@@ -178,3 +178,22 @@ button:focus-visible, [role="button"]:focus-visible {
 :root[data-theme="dark"] .borderline-metrics>div{background:#222e3d}
 :root[data-theme="dark"] .borderline-metrics strong{color:#f1f5fb!important}
 :root[data-theme="dark"] .borderline-metrics span{color:#aab6c6}
+
+
+/* Keep the attendance toolbar visually integrated with the dark interface. */
+:root[data-theme="dark"] .attendance-page-toolbar{
+  background:#1a2633;
+  border-color:#344354;
+  box-shadow:0 1px 0 rgba(255,255,255,.025) inset;
+}
+:root[data-theme="dark"] .attendance-page-toolbar p{
+  color:#b7c3d2;
+}
+:root[data-theme="dark"] .attendance-page-toolbar .btn{
+  background:#263445;
+  color:#e4ebf4;
+  border-color:#405168;
+}
+:root[data-theme="dark"] .attendance-page-toolbar .btn:hover{
+  background:#304258;
+}
