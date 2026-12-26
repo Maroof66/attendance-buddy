@@ -295,3 +295,10 @@ button:focus-visible, [role="button"]:focus-visible {
 :root[data-theme="dark"] .integrity-issue-icon{background:#4b3a20;color:#f0c77c}
 :root[data-theme="dark"] .integrity-issue.error .integrity-issue-icon{background:#4b292b;color:#ffaaa4}
 @media(max-width:600px){.integrity-card .settings-card-title{align-items:flex-start;flex-wrap:wrap}.integrity-count{margin-left:0}.integrity-list{max-height:360px}}
+
+/* Improve checker text contrast in both themes. */
+.integrity-issue b{color:#263445!important}
+.integrity-issue p{color:#596779!important}
+:root[data-theme="dark"] .integrity-issue b{color:#f1f5fb!important}
+:root[data-theme="dark"] .integrity-issue p{color:#c2ccda!important}
+:root[data-theme="dark"] .integrity-summary{color:#c2ccda!important}
