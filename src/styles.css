@@ -91,3 +91,15 @@
 .borderline-metrics strong{font-size:16px;line-height:1.2;overflow-wrap:anywhere;color:var(--ink)}
 .borderline-metrics span{font-size:9px;line-height:1.35;color:var(--muted)}
 .borderline-note{font-size:10px;line-height:1.5;color:var(--muted);margin:11px 0 0}
+
+/* Tap a subject card in Overview to reveal its live absence allowance. */
+.overview-stat-card{cursor:pointer;transition:border-color .15s,box-shadow .15s;outline:none}
+.overview-stat-card:hover,.overview-stat-card:focus-visible,.overview-stat-card.expanded{border-color:#83bd9c;box-shadow:0 0 0 2px rgba(83,164,119,.12)}
+.overview-stat-card:after{content:"Tap for absence allowance";display:block;margin-top:9px;font-size:9px;color:var(--muted)}
+.overview-stat-card.expanded:after{content:"Tap to close details"}
+.overview-allowance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.overview-allowance>div{display:grid;gap:4px;padding:8px;border-radius:7px;background:rgba(128,128,128,.08);min-width:0}
+.overview-allowance strong{font:800 17px Manrope;color:var(--ink);overflow-wrap:anywhere}
+.overview-allowance span{font-size:9px;line-height:1.35;color:var(--muted)}
+.overview-allowance p{grid-column:1/-1;margin:2px 0 0;font-size:9px;line-height:1.5;color:var(--muted)}
+:root[data-theme="dark"] .overview-stat-card:hover,:root[data-theme="dark"] .overview-stat-card:focus-visible,:root[data-theme="dark"] .overview-stat-card.expanded{border-color:#4d916c}
