@@ -197,3 +197,54 @@ button:focus-visible, [role="button"]:focus-visible {
 :root[data-theme="dark"] .attendance-page-toolbar .btn:hover{
   background:#304258;
 }
+
+
+/* High-contrast typography for Overview subject breakdown in dark mode. */
+:root[data-theme="dark"] .overview-stat-card{
+  background:#1b2633;
+  border-color:#344354;
+  color:#edf3fa;
+}
+:root[data-theme="dark"] .overview-stat-card .stat-top,
+:root[data-theme="dark"] .overview-stat-card .stat-top>span:first-child{
+  color:#e8eef6;
+}
+:root[data-theme="dark"] .overview-stat-card .stat-number{
+  color:#f7f9fc!important;
+}
+:root[data-theme="dark"] .overview-stat-card .stat-number small{
+  color:#aebacc!important;
+}
+:root[data-theme="dark"] .overview-stat-card .threshold-tag{
+  background:#293747;
+  color:#cbd6e4;
+  border:1px solid #405166;
+}
+:root[data-theme="dark"] .overview-stat-card .progress-track{
+  background:#354253;
+}
+:root[data-theme="dark"] .overview-stat-card .stat-bottom{
+  color:#b6c2d1;
+}
+:root[data-theme="dark"] .overview-stat-card .green-text{
+  color:#70d5a3;
+}
+:root[data-theme="dark"] .overview-stat-card .red-text{
+  color:#ff918d;
+}
+:root[data-theme="dark"] .overview-stat-card:after{
+  color:#9eacbd;
+}
+:root[data-theme="dark"] .overview-stat-card .overview-allowance{
+  border-color:#3a4859;
+}
+:root[data-theme="dark"] .overview-stat-card .overview-allowance>div{
+  background:#253242;
+}
+:root[data-theme="dark"] .overview-stat-card .overview-allowance strong{
+  color:#f4f7fb;
+}
+:root[data-theme="dark"] .overview-stat-card .overview-allowance span,
+:root[data-theme="dark"] .overview-stat-card .overview-allowance p{
+  color:#b3c0d0;
+}
