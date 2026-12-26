@@ -163,3 +163,18 @@ button:focus-visible, [role="button"]:focus-visible {
 :root[data-theme="dark"] .attendance-status-card.borderline{border-color:#725b32;background:linear-gradient(145deg,rgba(214,154,40,.14),#1b2430 65%)}
 :root[data-theme="dark"] .attendance-status-card.on-track{border-color:#35694f;background:linear-gradient(145deg,rgba(49,150,106,.13),#1b2430 65%)}
 @media(max-width:600px){.attendance-page-toolbar{align-items:flex-start;padding:10px}.attendance-page-toolbar .btn{flex-shrink:0;padding:8px 9px;font-size:10px}}
+
+
+/* Strong contrast and hierarchy for attendance figures in both themes. */
+.borderline-title .attendance-minimum-tag{background:#f0f2f6;color:#596579;border:1px solid #e0e4eb;border-radius:7px;padding:5px 8px;font-size:10px;font-weight:650}
+.borderline-current{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.attendance-percent-value{display:block;font:800 38px/1.12 Manrope,sans-serif;letter-spacing:-1.2px;color:var(--ink)!important}
+.borderline-current small{display:block;font:500 11px/1.4 'DM Sans',sans-serif;color:var(--muted)}
+.borderline-metrics>div{background:rgba(128,128,128,.12)}
+.borderline-metrics strong{color:var(--ink)!important}
+:root[data-theme="dark"] .borderline-title .attendance-minimum-tag{background:#263343;color:#cbd5e1;border-color:#3b4a5d}
+:root[data-theme="dark"] .attendance-percent-value{color:#f1f5fb!important}
+:root[data-theme="dark"] .borderline-current small{color:#aab6c6}
+:root[data-theme="dark"] .borderline-metrics>div{background:#222e3d}
+:root[data-theme="dark"] .borderline-metrics strong{color:#f1f5fb!important}
+:root[data-theme="dark"] .borderline-metrics span{color:#aab6c6}
