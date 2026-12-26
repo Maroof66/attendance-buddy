@@ -77,3 +77,17 @@
 .auth-card input:disabled{opacity:1;background:#f7f9fb;color:#596477;cursor:not-allowed}
 :root[data-theme="dark"] .auth-email-display,:root[data-theme="dark"] .auth-card input:disabled{background:#141c26;border-color:#394657;color:#e8edf5}
 :root[data-theme="dark"] .auth-card form p{color:#a2adbd}
+
+
+/* Borderline attendance calculator */
+.borderline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;margin-top:16px}
+.borderline-card{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:15px}
+.borderline-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.borderline-title span{font-size:9px;color:var(--muted);background:var(--line);border-radius:5px;padding:4px 6px;white-space:nowrap}
+.borderline-current{font:800 23px Manrope;margin:12px 0;color:var(--ink)}
+.borderline-current small{font:500 10px 'DM Sans';color:var(--muted)}
+.borderline-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.borderline-metrics>div{display:grid;gap:5px;background:rgba(128,128,128,.08);border-radius:7px;padding:9px 7px;min-width:0}
+.borderline-metrics strong{font-size:16px;line-height:1.2;overflow-wrap:anywhere;color:var(--ink)}
+.borderline-metrics span{font-size:9px;line-height:1.35;color:var(--muted)}
+.borderline-note{font-size:10px;line-height:1.5;color:var(--muted);margin:11px 0 0}
