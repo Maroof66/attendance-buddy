@@ -248,3 +248,26 @@ button:focus-visible, [role="button"]:focus-visible {
 :root[data-theme="dark"] .overview-stat-card .overview-allowance p{
   color:#b3c0d0;
 }
+
+
+/* Same-year attendance leaderboard. */
+.community-card{overflow:hidden}
+.community-card .table-header{align-items:center}
+.community-list{display:grid;gap:0;padding:4px 16px 12px}
+.community-row{display:grid;grid-template-columns:38px 38px minmax(0,1fr) auto;align-items:center;gap:11px;padding:13px 2px;border-bottom:1px solid var(--line);min-width:0}
+.community-row:last-child{border-bottom:0}
+.community-row.you{background:rgba(66,153,112,.07);margin:0 -8px;padding:13px 10px;border-radius:9px;border:1px solid rgba(66,153,112,.28)}
+.community-rank{font:800 13px Manrope;color:var(--muted);text-align:center}
+.community-student-info{display:grid;gap:4px;min-width:0}
+.community-student-info b{font-size:12px;color:var(--ink);overflow-wrap:anywhere}
+.community-student-info small{font-size:10px;color:var(--muted)}
+.community-you-tag{display:inline-flex;margin-left:7px;padding:2px 6px;border-radius:5px;background:rgba(59,155,109,.14);color:#2d9b69;font-size:9px;font-weight:700;vertical-align:middle}
+.community-score{font:800 19px Manrope;color:var(--ink);white-space:nowrap}
+.community-empty{padding:14px 2px}
+:root[data-theme="dark"] .community-row{border-color:#344354}
+:root[data-theme="dark"] .community-row.you{background:rgba(56,154,108,.11);border-color:#35694f}
+:root[data-theme="dark"] .community-rank{color:#aab8c9}
+:root[data-theme="dark"] .community-student-info b,:root[data-theme="dark"] .community-score{color:#f1f5fb}
+:root[data-theme="dark"] .community-student-info small{color:#b0bdcd}
+:root[data-theme="dark"] .community-you-tag{background:#173d30;color:#9fe2bf}
+@media(max-width:430px){.community-card .table-header{align-items:flex-start;gap:10px}.community-card .table-header .btn{flex-shrink:0}.community-list{padding-left:11px;padding-right:11px}.community-row{grid-template-columns:30px 34px minmax(0,1fr) auto;gap:8px}.community-score{font-size:17px}}
