@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attendancePercent, futureAbsencesAllowed, canMeetThreshold } from '../src/attendanceMath.js';
+import { attendancePercent, futureAbsencesAllowed, canMeetThreshold, currentAbsencesAllowed, classesToReachThreshold } from '../src/attendanceMath.js';
 
 test('attendance percentage handles empty and ordinary records', () => {
   assert.equal(attendancePercent(0, 0), 0);
@@ -21,4 +21,20 @@ test('reachability distinguishes a recoverable shortfall from an impossible targ
   assert.equal(canMeetThreshold(0, 10, 10, 75), false);
   assert.equal(canMeetThreshold(8, 10, 0, 75), true);
   assert.equal(canMeetThreshold(7, 10, 0, 75), false);
+});
+
+
+test('current absence allowance stays at or above the minimum', () => {
+  assert.equal(currentAbsencesAllowed(8, 10, 75), 0);
+  assert.equal(currentAbsencesAllowed(82, 100, 75), 9);
+  assert.equal(currentAbsencesAllowed(16, 20, 80), 0);
+  assert.equal(currentAbsencesAllowed(0, 0, 75), 0);
+});
+
+test('classes needed to recover to the minimum are rounded up', () => {
+  assert.equal(classesToReachThreshold(6, 10, 75), 6);
+  assert.equal(classesToReachThreshold(7, 10, 75), 2);
+  assert.equal(classesToReachThreshold(8, 10, 75), 0);
+  assert.equal(classesToReachThreshold(0, 0, 75), 0);
+  assert.equal(classesToReachThreshold(9, 10, 100), null);
 });
