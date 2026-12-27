@@ -483,3 +483,31 @@ button:active, [role="button"]:active, .mode-option:active, .day-tabs button:act
  :root[data-theme="dark"] body,:root[data-theme="dark"] body:before,:root[data-theme="dark"] .hero-card:before{animation:none!important}
  :root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .class-card,:root[data-theme="dark"] .settings-card,:root[data-theme="dark"] .cosmic-sparkle-btn{transition:none!important}
 }
+
+
+/* Mobile layout guard: decorative fixed layers must never affect document flow. */
+@media(max-width:760px){
+  html,body,#root{min-height:100%;height:auto}
+  body{margin:0;overflow-x:hidden}
+  .app-shell{display:block;position:relative;min-height:100vh;padding:0;margin:0}
+  .main{display:block;position:relative;top:0!important;left:0!important;margin:0!important;padding:0!important;transform:none!important;min-height:100vh}
+  .topbar{position:relative;top:auto!important;left:auto!important;margin:0!important;transform:none!important}
+  .content{position:relative;margin:0 auto}
+}
+/* Keep the animated starfield in the background paint, not fixed pseudo-elements.
+   This avoids mobile browser viewport/scroll quirks while preserving the cosmic look. */
+:root[data-theme="dark"] body:before,:root[data-theme="dark"] body:after{content:none!important;display:none!important}
+:root[data-theme="dark"] body{
+ background-image:
+  radial-gradient(1px 1px at 8% 17%,rgba(230,231,255,.42) 99%,transparent),
+  radial-gradient(1px 1px at 19% 73%,rgba(174,191,255,.34) 99%,transparent),
+  radial-gradient(1.5px 1.5px at 38% 29%,rgba(226,222,255,.38) 99%,transparent),
+  radial-gradient(1px 1px at 57% 83%,rgba(163,218,255,.32) 99%,transparent),
+  radial-gradient(1px 1px at 72% 12%,rgba(224,218,255,.4) 99%,transparent),
+  radial-gradient(1.5px 1.5px at 88% 61%,rgba(190,207,255,.34) 99%,transparent),
+  radial-gradient(ellipse at 12% 4%,rgba(91,74,180,.19),transparent 36%),
+  radial-gradient(ellipse at 88% 23%,rgba(41,116,159,.12),transparent 34%),
+  radial-gradient(ellipse at 52% 95%,rgba(84,59,153,.12),transparent 40%),
+  #090d1c;
+ background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,160% 160%,160% 160%,160% 160%,auto;
+}
