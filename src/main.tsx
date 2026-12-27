@@ -97,7 +97,7 @@ const [authMode,setAuthMode]=useState<'welcome'|'login'|'signup'|'reset'|'emailS
 const [passwordPurpose,setPasswordPurpose]=useState<'signup'|'recovery'>(initialAuthPurpose||'recovery');
 const [emailSentFor,setEmailSentFor]=useState<'signup'|'reset'>('signup');
 const [authEmail,setAuthEmail]=useState(initialAuthParams.get('email')||'');const [signupToken,setSignupToken]=useState(initialAuthParams.get('token')||'');const [authPassword,setAuthPassword]=useState('');const [authConfirmPassword,setAuthConfirmPassword]=useState('');
-const [authBusy,setAuthBusy]=useState(false);const [authError,setAuthError]=useState('');const [resendSeconds,setResendSeconds]=useState(0);const [community,setCommunity]=useState<CommunityStudent[]>([]);const [communityBusy,setCommunityBusy]=useState(false);
+const [authBusy,setAuthBusy]=useState(false);const [authError,setAuthError]=useState('');const [signupAccountExists,setSignupAccountExists]=useState(false);const [resendSeconds,setResendSeconds]=useState(0);const [community,setCommunity]=useState<CommunityStudent[]>([]);const [communityBusy,setCommunityBusy]=useState(false);
 useEffect(()=>{if(resendSeconds<=0)return;const timer=window.setTimeout(()=>setResendSeconds(value=>Math.max(0,value-1)),1000);return()=>window.clearTimeout(timer);},[resendSeconds]);
 useEffect(()=>{if(initialAuthPurpose){window.history.replaceState({},'',window.location.pathname+window.location.hash);}},[]);
 useEffect(()=>{const applyTheme=()=>{const dark=data.theme==='dark'||(data.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.colorScheme=dark?'dark':'light';};applyTheme();if(data.theme!=='system')return;const media=window.matchMedia('(prefers-color-scheme: dark)');media.addEventListener('change',applyTheme);return()=>media.removeEventListener('change',applyTheme);},[data.theme]);
@@ -110,9 +110,12 @@ const authRedirect=(kind:'setup'|'recovery')=>{const url=new URL(window.location
 const submitAuth=async(e:React.FormEvent)=>{e.preventDefault();if(!supabase)return;setAuthBusy(true);setAuthError('');try{
 if(authMode==='signup'){
  const email=authEmail.trim().toLowerCase();
+ const {data:accountCheck,error:accountCheckError}=await supabase.functions.invoke('check-account-exists',{body:{email}});
+ if(accountCheckError)throw new Error('Could not verify this email right now. Please try again.');
+ if(accountCheck?.exists===true){setSignupAccountExists(true);setAuthError('An account with this email already exists. Please log in instead.');return;}
  const {error}=await supabase.functions.invoke('request-registration',{body:{email,metadata:{display_name:data.profile.name,course:data.profile.course,academic_year:data.profile.year}}});
- if(error)throw new Error(error.message||'Could not send the setup link.');
- setAuthEmail(email);setEmailSentFor('signup');setAuthMode('emailSent');setResendSeconds(60);setAuthError('');
+ if(error){let detail=error.message||'Could not send the setup link.';try{const response=(error as {context?:Response}).context;if(response){const payload=await response.clone().json();if(typeof payload.error==='string')detail=payload.error;}}catch{}if(/account with this email already exists/i.test(detail)){setSignupAccountExists(true);}throw new Error(detail);}
+ setAuthEmail(email);setEmailSentFor('signup');setAuthMode('emailSent');setResendSeconds(60);setAuthError('');setSignupAccountExists(false);
 }else if(authMode==='login'){
  const email=authEmail.trim().toLowerCase();
  const {data:accountCheck,error:accountCheckError}=await supabase.functions.invoke('check-account-exists',{body:{email}});
@@ -190,11 +193,12 @@ if(cloudConfigured&&!authUser)return <div className="auth-screen"><div className
 <h1>{authMode==='signup'?'Create your account':authMode==='reset'?'Forgot password?':'Log in'}</h1>
 <p>{authMode==='signup'?'Enter your email and we’ll send you a secure setup link.':authMode==='reset'?'Enter your registered email. We’ll send a secure link to set a new password.':'Log in with your email address and password.'}</p>
 {authError&&<div className="notice auth-notice">{authError}</div>}
-<label>Email address<input type="email" autoComplete="email" required value={authEmail} onChange={e=>setAuthEmail(e.target.value)} placeholder="you@example.com"/></label>
+<label>Email address<input type="email" autoComplete="email" required value={authEmail} onChange={e=>{setAuthEmail(e.target.value);setSignupAccountExists(false);if(authMode==='signup')setAuthError('');}} placeholder="you@example.com"/></label>
 {authMode==='login'&&<label>Password<input type="password" autoComplete="current-password" required value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="Your password"/></label>}
 <button className="btn btn-primary auth-submit" disabled={authBusy}>{authBusy?'Please wait…':authMode==='signup'?'Send setup link':authMode==='reset'?'Send reset link':'Log in'}</button>
+{authMode==='signup'&&signupAccountExists&&<button type="button" className="btn btn-secondary auth-submit" onClick={()=>{setAuthMode('login');setSignupAccountExists(false);setAuthError('');setAuthPassword('');}}>Go to login</button>}
 {authMode==='login'&&<button type="button" className="text-btn auth-switch" onClick={()=>{setAuthMode('reset');setAuthError('');}}>Forgot password?</button>}
-<button type="button" className="text-btn auth-switch" onClick={()=>{setAuthMode(authMode==='signup'?'login':authMode==='reset'?'login': 'signup');setAuthPassword('');setAuthError('');}}>{authMode==='signup'?'Already have an account? Log in':authMode==='reset'?'Back to log in':'New to Attendance Buddy? Create an account'}</button>
+<button type="button" className="text-btn auth-switch" onClick={()=>{setAuthMode(authMode==='signup'?'login':authMode==='reset'?'login': 'signup');setAuthPassword('');setAuthError('');setSignupAccountExists(false);}}>{authMode==='signup'?'Already have an account? Log in':authMode==='reset'?'Back to log in':'New to Attendance Buddy? Create an account'}</button>
 </form>}
 {authMode==='emailSent'&&<><div className="eyebrow">CHECK YOUR INBOX</div><h1>{emailSentFor==='signup'?'Setup link sent':'Reset link sent'}</h1><p>{emailSentFor==='signup'?'We’ve sent a secure account setup link to:':'We’ve sent a password reset link to:'}</p><div className="auth-email-display">{authEmail}</div><p>Open the link in that email to continue. If you don’t see it, check your spam folder.</p>
 {authError&&<div className="notice auth-notice">{authError}</div>}
