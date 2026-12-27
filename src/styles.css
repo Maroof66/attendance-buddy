@@ -512,3 +512,45 @@ button:active, [role="button"]:active, .mode-option:active, .day-tabs button:act
   #090d1c;
  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,160% 160%,160% 160%,160% 160%,auto;
 }
+
+
+/* Daily classes: restore one shared panel with divided class rows */
+.class-list{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:0;
+ overflow:hidden;
+ border:1px solid var(--line);
+ border-radius:16px;
+ background:var(--white);
+ box-shadow:0 8px 24px rgba(8,14,32,.08);
+}
+.class-list>.class-card{
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+ margin:0;
+}
+.class-list>.class-card:not(:last-child){
+ border-bottom:1px solid var(--line)!important;
+}
+.class-list>.class-card.is-blank{border-style:solid!important}
+.class-list>.empty-state{border:0;border-radius:0;box-shadow:none}
+:root[data-theme="dark"] .class-list{
+ background:rgba(23,30,52,.78);
+ border-color:rgba(151,164,220,.2);
+ box-shadow:0 10px 28px rgba(0,0,0,.16);
+}
+:root[data-theme="dark"] .class-list>.class-card{
+ background:transparent!important;
+}
+:root[data-theme="dark"] .class-list>.class-card:not(:last-child){
+ border-bottom-color:rgba(151,164,220,.16)!important;
+}
+@media(max-width:760px){
+ .class-list{border-radius:16px}
+ .class-list>.class-card{padding:14px 12px}
+ .class-list>.class-card .attendance-actions{margin-left:0;width:100%;justify-content:stretch}
+ .class-list>.class-card .attendance-choice{max-width:none}
+}
