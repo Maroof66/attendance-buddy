@@ -313,3 +313,16 @@ button:focus-visible, [role="button"]:focus-visible {
 .subject-card-actions .btn{font-size:10px;padding:7px 10px}
 :root[data-theme="dark"] .archived-label{background:#303a49;color:#c0cad8}
 @media(max-width:600px){.subject-heading-actions{width:100%;justify-content:space-between}.subject-heading-actions>.btn{font-size:10px;padding:8px 9px}.subject-card-actions .btn{flex:1}}
+
+
+/* More responsive, tactile feedback for touch-first navigation and controls. */
+button, [role="button"], .nav-item, .mode-option, .day-tabs button, .icon-btn, .btn, .attendance-choice, .attendance-reset { -webkit-tap-highlight-color: transparent; transform-origin: center; transition: transform .19s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, filter .2s ease; }
+button:active, [role="button"]:active, .mode-option:active, .day-tabs button:active { transform: scale(.965); filter: brightness(.97); box-shadow: 0 1px 3px rgba(20,30,45,.12) inset; }
+.btn:active, .icon-btn:active, .attendance-choice:active, .attendance-reset:active { transform: scale(.93); }
+.nav-item:active { transform: translateX(3px) scale(.98); }
+.nav-item.active { box-shadow: inset 3px 0 0 #2b865f, 0 2px 8px rgba(43,134,95,.08); }
+.mode-option:active, .overview-stat-card:active { box-shadow: 0 3px 12px rgba(30,45,60,.12); }
+.sidebar { transition: transform .28s cubic-bezier(.22,.75,.25,1), box-shadow .28s ease; }
+.page-enter { animation: page-arrive .27s cubic-bezier(.2,.75,.25,1) both; }
+@media (hover: hover) { .btn:hover, .icon-btn:hover, .attendance-choice:hover, .attendance-reset:hover { transform: translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { button, [role="button"], .nav-item, .mode-option, .day-tabs button, .icon-btn, .btn, .attendance-choice, .attendance-reset, .sidebar, .page-enter { transition: none !important; animation: none !important; } }
