@@ -130,7 +130,7 @@ if(authMode==='signup'){
  if(authPassword.length>72)throw new Error('Use a password of 72 characters or fewer.');
  if(!signupToken||!authEmail)throw new Error('This setup link is incomplete. Please request a new one.');
  const {error:completeError}=await supabase.functions.invoke('complete-registration',{body:{email:authEmail.trim().toLowerCase(),token:signupToken,password:authPassword}});
- if(completeError)throw new Error(completeError.message||'Could not complete account creation.');
+ if(completeError){let detail=completeError.message||'Could not complete account creation.';try{const response=(completeError as {context?:Response}).context;if(response){const payload=await response.clone().json();if(typeof payload.error==='string')detail=payload.error;}}catch{}throw new Error(detail);}
  const {error:loginError}=await supabase.auth.signInWithPassword({email:authEmail.trim().toLowerCase(),password:authPassword});
  if(loginError)throw loginError;
  
@@ -168,8 +168,8 @@ const exportData=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'a
 const importData=(e:React.ChangeEvent<HTMLInputElement>)=>{const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const parsed=JSON.parse(String(r.result));if(parsed.timetable&&parsed.records) {setData(normalizeData(parsed));setNotice('Backup restored.');}else throw new Error();}catch{setNotice('That backup file is not valid.');}};r.readAsText(f);};
 const nav=[{name:'Overview',icon:LayoutDashboard},{name:'Attendance',icon:ClipboardList},{name:'Timetable',icon:CalendarDays},{name:'Community',icon:Users},{name:'Settings',icon:Settings}];
  const swipeStart=useRef<{x:number;y:number}|null>(null);
- const handleSwipeStart=(e:React.TouchEvent<HTMLElement>)=>{const target=e.target as HTMLElement;if(target.closest('button,input,select,textarea,a,[data-no-swipe],.day-tabs,.attendance-actions')){swipeStart.current=null;return;}const touch=e.touches[0];swipeStart.current={x:touch.clientX,y:touch.clientY};};
- const handleSwipeEnd=(e:React.TouchEvent<HTMLElement>)=>{const start=swipeStart.current;swipeStart.current=null;if(!start)return;const touch=e.changedTouches[0];const dx=touch.clientX-start.x,dy=touch.clientY-start.y;if(Math.abs(dx)<70||Math.abs(dy)>65||Math.abs(dx)<Math.abs(dy)*1.25)return;const pages=nav.map(item=>item.name);const current=pages.indexOf(page);const next=pages[current+(dx<0?1:-1)];if(next){setPage(next);setMobileMenu(false);}};
+ const handleSwipeStart=(e:React.TouchEvent<HTMLElement>)=>{const touch=e.touches[0];if(mobileMenu||touch.clientX>28){swipeStart.current=null;return;}swipeStart.current={x:touch.clientX,y:touch.clientY};};
+ const handleSwipeEnd=(e:React.TouchEvent<HTMLElement>)=>{const start=swipeStart.current;swipeStart.current=null;if(!start||mobileMenu)return;const touch=e.changedTouches[0];const dx=touch.clientX-start.x,dy=touch.clientY-start.y;if(dx>=65&&Math.abs(dy)<60){setMobileMenu(true);}};
 if(cloudConfigured&&!authReady)return <div className="auth-screen"><div className="auth-card"><div className="brand-icon"><GraduationCap size={24}/></div><h1>Attendance Buddy</h1><p>Loading your secure workspace…</p></div></div>;
 if(cloudConfigured&&(authMode==='updatePassword'||authMode==='completeSignup'))return <div className="auth-screen"><form className="auth-card" onSubmit={submitAuth}>
 <div className="brand-icon"><GraduationCap size={24}/></div><div className="eyebrow">{authMode==='completeSignup'?'EMAIL VERIFIED':'ACCOUNT RECOVERY'}</div>
