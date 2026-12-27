@@ -356,3 +356,12 @@ button:active, [role="button"]:active, .mode-option:active, .day-tabs button:act
 :root[data-theme="dark"] .overview-stat-card.status-below{border-top-color:#e27b76}
 :root[data-theme="dark"] .overview-status-line{filter:brightness(1.12)}
 :root[data-theme="dark"] .overview-manage-btn{color:#aab5c4}
+
+/* Match each subject card's progress bar to its attendance status */
+.overview-stat-card.status-safe .progress-fill{background:#45ad7b!important}
+.overview-stat-card.status-borderline .progress-fill{background:#e0ad45!important}
+.overview-stat-card.status-below .progress-fill{background:#d96b67!important}
+.overview-stat-card.status-none .progress-fill{background:#8993a2!important}
+:root[data-theme="dark"] .overview-stat-card.status-safe .progress-fill{background:#55bd8c!important}
+:root[data-theme="dark"] .overview-stat-card.status-borderline .progress-fill{background:#e6b653!important}
+:root[data-theme="dark"] .overview-stat-card.status-below .progress-fill{background:#e27b76!important}
