@@ -14,7 +14,7 @@ Deno.serve(async (req: Request) => {
     failureStage = "read_payload";
     const secret = Deno.env.get("SEND_EMAIL_HOOK_SECRET");
     const apiKey = Deno.env.get("SENDLIBERTY_API_KEY");
-    const projectRef = Deno.env.get("SUPABASE_PROJECT_REF");
+    const projectRef = Deno.env.get("PROJECT_ATTENDANCE_BUDDY");
     const from = Deno.env.get("SENDLIBERTY_FROM_EMAIL");
     if (!secret || !apiKey || !projectRef || !from) {
       throw new Error("Missing required function secrets");
