@@ -39,9 +39,9 @@ begin
     (select count(*) from public.profiles),
     (select count(*) from public.user_workspaces),
     (select count(*) from public.pending_registrations),
-    (select md5(coalesce(string_agg(to_jsonb(p)::text, E'\\n' order by p.id::text), '')) from public.profiles p),
-    (select md5(coalesce(string_agg(to_jsonb(w)::text, E'\\n' order by w.user_id::text), '')) from public.user_workspaces w),
-    (select md5(coalesce(string_agg(to_jsonb(r)::text, E'\\n' order by r.email), '')) from public.pending_registrations r),
+    (select md5(coalesce(string_agg(to_jsonb(p)::text, E'\n' order by p.id::text), '')) from public.profiles p),
+    (select md5(coalesce(string_agg(to_jsonb(w)::text, E'\n' order by w.user_id::text), '')) from public.user_workspaces w),
+    (select md5(coalesce(string_agg(to_jsonb(r)::text, E'\n' order by r.email), '')) from public.pending_registrations r),
     'Pre-subject-registry snapshot of all application public tables';
 
   insert into private.subject_registry_pre_migration_backup(snapshot_id, source_table, row_key, row_data)
