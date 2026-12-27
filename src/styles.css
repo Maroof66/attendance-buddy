@@ -365,3 +365,9 @@ button:active, [role="button"]:active, .mode-option:active, .day-tabs button:act
 :root[data-theme="dark"] .overview-stat-card.status-safe .progress-fill{background:#55bd8c!important}
 :root[data-theme="dark"] .overview-stat-card.status-borderline .progress-fill{background:#e6b653!important}
 :root[data-theme="dark"] .overview-stat-card.status-below .progress-fill{background:#e27b76!important}
+
+/* Individual class cancellation */
+.status-chip.cancelled{color:#7b8493;background:#eef1f4}.status-chip.cancelled .status-dot{background:#8993a2}.class-card.is-cancelled{border-color:#cbd1da;background:#f7f8fa}
+.attendance-cancel-class,.attendance-undo-cancel{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 9px;border:1px solid #e1e5eb;border-radius:7px;background:#f7f8fa;color:#687384;font-size:10px;font-weight:700;white-space:nowrap}.attendance-cancel-class:hover{background:#eef1f4;border-color:#cbd2dc}.attendance-undo-cancel{background:#fff;border-color:#cfe4d7;color:#287d59}.attendance-undo-cancel:hover{background:#eff9f2}
+:root[data-theme="dark"] .status-chip.cancelled{background:#303a48;color:#c2cad5}:root[data-theme="dark"] .class-card.is-cancelled{background:#19222d;border-color:#465263}:root[data-theme="dark"] .attendance-cancel-class{background:#26313f;border-color:#465263;color:#c2cad5}:root[data-theme="dark"] .attendance-undo-cancel{background:#20352e;border-color:#37634e;color:#8fd1ad}
+@media(max-width:760px){.attendance-cancel-class,.attendance-undo-cancel{flex:1;min-width:0}.attendance-actions{flex-wrap:wrap}}
