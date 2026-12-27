@@ -440,3 +440,46 @@ button:active, [role="button"]:active, .mode-option:active, .day-tabs button:act
 :root:not([data-theme="dark"]) .nav-item.active{background:linear-gradient(100deg,#eeebff,#e9f5fa);color:#6257b6;box-shadow:inset 3px 0 0 #8275db}
 :root:not([data-theme="dark"]) .stat-card,:root:not([data-theme="dark"]) .class-card,:root:not([data-theme="dark"]) .settings-card{box-shadow:0 5px 18px rgba(49,57,102,.045)}
 @media(prefers-reduced-motion:no-preference){:root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .class-card,:root[data-theme="dark"] .btn,:root[data-theme="dark"] .nav-item{transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}}
+
+
+/* Living celestial atmosphere — slow, low-contrast and battery-friendly */
+:root{--pointer-x:50vw;--pointer-y:32vh}
+:root[data-theme="dark"] body{background-size:160% 160%;animation:nebula-drift 42s ease-in-out infinite alternate}
+:root[data-theme="dark"] body:before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34;
+ background-image:radial-gradient(1px 1px at 8% 17%,rgba(230,231,255,.75) 99%,transparent),radial-gradient(1px 1px at 19% 73%,rgba(174,191,255,.65) 99%,transparent),radial-gradient(1.5px 1.5px at 38% 29%,rgba(226,222,255,.7) 99%,transparent),radial-gradient(1px 1px at 57% 83%,rgba(163,218,255,.6) 99%,transparent),radial-gradient(1px 1px at 72% 12%,rgba(224,218,255,.72) 99%,transparent),radial-gradient(1.5px 1.5px at 88% 61%,rgba(190,207,255,.65) 99%,transparent),radial-gradient(1px 1px at 94% 24%,rgba(224,222,255,.6) 99%,transparent);
+ background-size:100% 100%;animation:star-twinkle 7s ease-in-out infinite alternate;
+}
+:root[data-theme="dark"] body:after{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:radial-gradient(240px circle at var(--pointer-x) var(--pointer-y),rgba(126,112,255,.095),transparent 72%);
+ transition:background .16s ease-out;
+}
+:root[data-theme="dark"] .main,:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .topbar{position:relative;z-index:1}
+:root[data-theme="dark"] .content{position:relative;z-index:1}
+:root[data-theme="dark"] .hero-card{overflow:hidden}
+:root[data-theme="dark"] .hero-card:before{
+ content:"";position:absolute;inset:-80% -35%;pointer-events:none;opacity:.34;
+ background:linear-gradient(105deg,transparent 43%,rgba(210,202,255,.13) 49%,rgba(124,207,238,.10) 52%,transparent 58%);
+ transform:translateX(-45%) rotate(-8deg);animation:aurora-sweep 17s ease-in-out infinite;
+}
+:root[data-theme="dark"] .hero-card.cosmic-burst:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 80% 40%,rgba(202,190,255,.65),transparent 4%),radial-gradient(circle at 68% 25%,rgba(127,218,255,.7),transparent 3%),radial-gradient(circle at 91% 70%,rgba(202,190,255,.6),transparent 3%),radial-gradient(circle at 73% 78%,rgba(127,218,255,.6),transparent 3%);
+ animation:stardust-pop 1s ease-out both;
+}
+.cosmic-sparkle-btn{display:inline-grid;place-items:center;margin-left:8px;width:27px;height:27px;border:1px solid rgba(219,213,255,.24);border-radius:50%;background:rgba(255,255,255,.08);color:#e5ddff;vertical-align:middle;cursor:pointer;transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+.cosmic-sparkle-btn:hover{transform:rotate(18deg) scale(1.12);background:rgba(255,255,255,.17);box-shadow:0 0 16px rgba(189,174,255,.3)}
+.cosmic-sparkle-btn:active{transform:scale(.9)}
+@keyframes nebula-drift{0%{background-position:0% 0%}50%{background-position:55% 30%}100%{background-position:100% 70%}}
+@keyframes star-twinkle{0%{opacity:.17;filter:brightness(.8)}50%{opacity:.38;filter:brightness(1.25)}100%{opacity:.23;filter:brightness(.95)}}
+@keyframes aurora-sweep{0%,15%{transform:translateX(-48%) rotate(-8deg);opacity:.08}55%{opacity:.38}100%{transform:translateX(48%) rotate(-8deg);opacity:.08}}
+@keyframes stardust-pop{0%{opacity:0;transform:scale(.72)}25%{opacity:1}100%{opacity:0;transform:scale(1.12)}}
+@media(hover:hover) and (pointer:fine){
+ :root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .class-card,:root[data-theme="dark"] .settings-card{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+ :root[data-theme="dark"] .stat-card:hover,:root[data-theme="dark"] .class-card:hover,:root[data-theme="dark"] .settings-card:hover{transform:translateY(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme="dark"] body,:root[data-theme="dark"] body:before,:root[data-theme="dark"] .hero-card:before{animation:none!important}
+ :root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .class-card,:root[data-theme="dark"] .settings-card,:root[data-theme="dark"] .cosmic-sparkle-btn{transition:none!important}
+}
