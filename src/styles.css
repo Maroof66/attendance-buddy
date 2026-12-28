@@ -554,3 +554,22 @@ button:active, [role="button"]:active, .mode-option:active, .day-tabs button:act
  .class-list>.class-card .attendance-actions{margin-left:0;width:100%;justify-content:stretch}
  .class-list>.class-card .attendance-choice{max-width:none}
 }
+
+
+/* Ensure the profile menu is an opaque, layered popover in every theme */
+.profile-menu-wrap{z-index:100}
+.profile-menu-dismiss{z-index:99}
+.profile-dropdown{
+ z-index:100;
+ background-color:#fff!important;
+ opacity:1!important;
+ isolation:isolate;
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+ box-shadow:0 16px 42px rgba(5,10,25,.28);
+}
+:root[data-theme="dark"] .profile-dropdown{
+ background-color:#1b2430!important;
+ border-color:#46536a;
+ box-shadow:0 16px 42px rgba(0,0,0,.58);
+}
