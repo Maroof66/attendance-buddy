@@ -96,7 +96,7 @@ const initialAuthPurpose=initialAuthParams.get('auth')==='verify'?'signup':initi
 const [authMode,setAuthMode]=useState<'welcome'|'login'|'signup'|'reset'|'emailSent'|'updatePassword'|'completeSignup'>(initialAuthMode);
 const [passwordPurpose,setPasswordPurpose]=useState<'signup'|'recovery'>(initialAuthPurpose||'recovery');
 const [emailSentFor,setEmailSentFor]=useState<'signup'|'reset'>('signup');
-const [authEmail,setAuthEmail]=useState(initialAuthParams.get('email')||'');const [signupToken,setSignupToken]=useState(initialAuthParams.get('token')||'');const [authPassword,setAuthPassword]=useState('');const [authConfirmPassword,setAuthConfirmPassword]=useState('');
+const [authEmail,setAuthEmail]=useState(initialAuthParams.get('email')||'');const [signupUsername,setSignupUsername]=useState('');const [signupToken,setSignupToken]=useState(initialAuthParams.get('token')||'');const [authPassword,setAuthPassword]=useState('');const [authConfirmPassword,setAuthConfirmPassword]=useState('');
 const [authBusy,setAuthBusy]=useState(false);const [authError,setAuthError]=useState('');const [recoveryVerified,setRecoveryVerified]=useState(false);const [signupAccountExists,setSignupAccountExists]=useState(false);const [resendSeconds,setResendSeconds]=useState(0);const [community,setCommunity]=useState<CommunityStudent[]>([]);const [communityBusy,setCommunityBusy]=useState(false);
 useEffect(()=>{if(resendSeconds<=0)return;const timer=window.setTimeout(()=>setResendSeconds(value=>Math.max(0,value-1)),1000);return()=>window.clearTimeout(timer);},[resendSeconds]);
 useEffect(()=>{if(initialAuthPurpose){window.history.replaceState({},'',window.location.pathname+window.location.hash);}},[]);
@@ -110,10 +110,12 @@ const authRedirect=(kind:'setup'|'recovery')=>{const url=new URL(window.location
 const submitAuth=async(e:React.FormEvent)=>{e.preventDefault();if(!supabase)return;setAuthBusy(true);setAuthError('');try{
 if(authMode==='signup'){
  const email=authEmail.trim().toLowerCase();
+ const username=signupUsername.trim().replace(/\s+/g,' ');
+ if(username.length<2||username.length>40)throw new Error('Choose a username between 2 and 40 characters.');
  const {data:accountCheck,error:accountCheckError}=await supabase.functions.invoke('check-account-exists',{body:{email}});
  if(accountCheckError)throw new Error('Could not verify this email right now. Please try again.');
  if(accountCheck?.exists===true){setSignupAccountExists(true);setAuthError('An account with this email already exists. Please log in instead.');return;}
- const {error}=await supabase.functions.invoke('request-registration',{body:{email,metadata:{display_name:data.profile.name,course:data.profile.course,academic_year:data.profile.year}}});
+ const {error}=await supabase.functions.invoke('request-registration',{body:{email,metadata:{display_name:username,course:data.profile.course,academic_year:data.profile.year}}});
  if(error){let detail=error.message||'Could not send the setup link.';try{const response=(error as {context?:Response}).context;if(response){const payload=await response.clone().json();if(typeof payload.error==='string')detail=payload.error;}}catch{}if(/account with this email already exists/i.test(detail)){setSignupAccountExists(true);}throw new Error(detail);}
  setAuthEmail(email);setEmailSentFor('signup');setAuthMode('emailSent');setResendSeconds(60);setAuthError('');setSignupAccountExists(false);
 }else if(authMode==='login'){
@@ -196,6 +198,7 @@ if(cloudConfigured&&!authUser)return <div className="auth-screen"><div className
 <h1>{authMode==='signup'?'Create your account':authMode==='reset'?'Forgot password?':'Log in'}</h1>
 <p>{authMode==='signup'?'Enter your email and we’ll send you a secure setup link.':authMode==='reset'?'Enter your registered email. We’ll send a secure link to set a new password.':'Log in with your email address and password.'}</p>
 {authError&&<div className="notice auth-notice">{authError}</div>}
+{authMode==='signup'&&<label>Username (shown on the Community leaderboard)<input type="text" autoComplete="nickname" required minLength={2} maxLength={40} value={signupUsername} onChange={e=>{setSignupUsername(e.target.value);if(authError)setAuthError('');}} placeholder="Choose a username"/></label>}
 <label>Email address<input type="email" autoComplete="email" required value={authEmail} onChange={e=>{setAuthEmail(e.target.value);setSignupAccountExists(false);if(authMode==='signup')setAuthError('');}} placeholder="you@example.com"/></label>
 {authMode==='login'&&<label>Password<input type="password" autoComplete="current-password" required value={authPassword} onChange={e=>setAuthPassword(e.target.value)} placeholder="Your password"/></label>}
 <button className="btn btn-primary auth-submit" disabled={authBusy}>{authBusy?'Please wait…':authMode==='signup'?'Send setup link':authMode==='reset'?'Send reset link':'Log in'}</button>
