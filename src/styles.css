@@ -599,3 +599,21 @@ button:active, [role="button"]:active, .mode-option:active, .day-tabs button:act
 }
 .profile-dropdown-heading,
 .profile-dropdown>button{position:relative;z-index:1}
+
+
+/* The page-enter animation creates a stacking context; keep the header popover above it */
+.topbar{
+ position:relative;
+ z-index:1200;
+ isolation:isolate;
+}
+.profile-menu-wrap{
+ position:relative;
+ z-index:1202;
+}
+.profile-menu-dismiss{
+ z-index:1201;
+}
+.profile-dropdown{
+ z-index:1203!important;
+}
