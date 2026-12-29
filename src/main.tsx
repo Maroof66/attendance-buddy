@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createPortal } from 'react-dom';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, CircleHelp, Download, GraduationCap, LayoutDashboard, Settings, ShieldCheck, SlidersHorizontal, Users, X, CalendarOff, Plus, Trash2, RotateCcw, ClipboardList, Clock3, TrendingUp, Menu, LogOut, Sparkles } from 'lucide-react';
 import './styles.css';
 import { cloudConfigured, supabase } from './supabase';
